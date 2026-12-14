@@ -1,0 +1,1547 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>THE LAST LIGHT — Midnight Wick | Narrative Horror Adventure</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            void: '#050608',
+            abyss: '#0B0D11',
+            slateDark: '#13171F',
+            amberGlow: '#DF9F34',
+            amberBright: '#F3C56B',
+            brass: '#8A6A34',
+            crimsonVeil: '#6E1D24',
+            crimsonAccent: '#A6313B',
+            verdigris: '#414B40',
+            parchment: '#EAE2D3',
+            ash: '#9D9488',
+          },
+          fontFamily: {
+            display: ['Cinzel', 'serif'],
+            editorial: ['Cormorant Garamond', 'serif'],
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --cursor-x: 50vw;
+      --cursor-y: 35vh;
+    }
+
+    body {
+      background-color: #050608;
+      background-image:
+        radial-gradient(circle at 18% 12%, rgba(110, 29, 36, 0.11), transparent 42%),
+        radial-gradient(circle at 82% 28%, rgba(223, 159, 52, 0.06), transparent 46%),
+        linear-gradient(180deg, #050608 0%, #080A0E 50%, #050608 100%);
+      color: #EAE2D3;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 35;
+      background: radial-gradient(
+        ellipse at center,
+        transparent 48%,
+        rgba(3, 4, 6, 0.52) 82%,
+        rgba(1, 2, 3, 0.86) 100%
+      );
+    }
+
+    #atmospheric-fog {
+      pointer-events: none;
+      position: fixed;
+      inset: -15%;
+      z-index: 8;
+      opacity: 0.28;
+      background:
+        radial-gradient(ellipse 65% 38% at 22% 72%, rgba(130, 124, 118, 0.14), transparent 70%),
+        radial-gradient(ellipse 58% 34% at 78% 32%, rgba(110, 29, 36, 0.12), transparent 72%),
+        radial-gradient(ellipse 75% 42% at 50% 92%, rgba(20, 24, 31, 0.45), transparent 75%);
+      filter: blur(28px);
+      animation: fogDrift 26s ease-in-out infinite alternate;
+    }
+
+    @keyframes fogDrift {
+      0% { transform: translate3d(-2%, 1%, 0) scale(1); }
+      50% { transform: translate3d(2%, -1.5%, 0) scale(1.03); }
+      100% { transform: translate3d(-1%, -2%, 0) scale(1.01); }
+    }
+
+    #lantern-overlay {
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: radial-gradient(
+        circle 380px at var(--cursor-x) var(--cursor-y),
+        rgba(223, 159, 52, 0.095) 0%,
+        rgba(166, 49, 59, 0.035) 36%,
+        rgba(5, 6, 8, 0.58) 72%,
+        rgba(4, 5, 7, 0.86) 100%
+      );
+      transition: opacity 0.45s ease;
+    }
+
+    body.lantern-off #lantern-overlay {
+      opacity: 0;
+    }
+
+    .brass-frame {
+      background: linear-gradient(160deg, rgba(19, 23, 31, 0.92) 0%, rgba(9, 11, 15, 0.96) 100%);
+      border: 1px solid rgba(138, 106, 52, 0.32);
+      box-shadow:
+        0 26px 64px -18px rgba(0, 0, 0, 0.92),
+        0 0 0 1px rgba(110, 29, 36, 0.14),
+        inset 0 1px 0 0 rgba(243, 197, 107, 0.12);
+      transition: border-color 0.35s ease, box-shadow 0.35s ease, transform 0.35s ease;
+    }
+
+    .brass-frame:hover {
+      border-color: rgba(223, 159, 52, 0.5);
+      box-shadow:
+        0 28px 70px -16px rgba(0, 0, 0, 0.96),
+        0 0 28px rgba(110, 29, 36, 0.18),
+        inset 0 1px 0 0 rgba(243, 197, 107, 0.2);
+    }
+
+    .brass-bezel {
+      background: linear-gradient(145deg, #191512 0%, #090b0e 52%, #171212 100%);
+      border: 2px solid #5e4722;
+      box-shadow:
+        0 0 0 1px #050608,
+        0 0 0 4px #221a13,
+        0 34px 96px rgba(0, 0, 0, 0.98),
+        0 0 70px rgba(110, 29, 36, 0.14),
+        0 0 85px rgba(223, 159, 52, 0.07);
+    }
+
+    .artifact-pedestal {
+      background: radial-gradient(circle at 50% 45%, #e5ddd0 0%, #c8beac 68%, #9e9381 100%);
+      box-shadow:
+        inset 0 0 34px rgba(12, 10, 9, 0.42),
+        inset 0 0 12px rgba(110, 29, 36, 0.16),
+        0 12px 28px rgba(0, 0, 0, 0.55);
+    }
+
+    .photo-slot {
+      background: linear-gradient(155deg, #101319 0%, #07090c 100%);
+      border: 1px dashed rgba(138, 106, 52, 0.42);
+      box-shadow: inset 0 0 32px rgba(0, 0, 0, 0.72);
+    }
+
+    @keyframes lanternFlicker {
+      0%, 100% { text-shadow: 0 0 18px rgba(223, 159, 52, 0.42), 0 0 42px rgba(110, 29, 36, 0.22); opacity: 1; }
+      48% { text-shadow: 0 0 13px rgba(223, 159, 52, 0.3), 0 0 28px rgba(110, 29, 36, 0.16); opacity: 0.95; }
+      50% { text-shadow: 0 0 7px rgba(166, 49, 59, 0.25); opacity: 0.87; }
+      52% { text-shadow: 0 0 22px rgba(243, 197, 107, 0.52), 0 0 48px rgba(223, 159, 52, 0.24); opacity: 1; }
+      84% { opacity: 0.97; }
+      86% { opacity: 0.9; }
+      88% { opacity: 1; }
+    }
+
+    .lantern-title-glow {
+      animation: lanternFlicker 7.5s infinite ease-in-out;
+    }
+
+    @keyframes subtleCrimsonPulse {
+      0%, 100% { opacity: 0.55; }
+      50% { opacity: 0.92; }
+    }
+
+    .crimson-ember-pulse {
+      animation: subtleCrimsonPulse 5.5s ease-in-out infinite;
+    }
+
+    .reveal-up {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1), transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal-up.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #050608;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2f2519;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #8A6A34;
+    }
+
+    input[type="range"].memory-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: ew-resize;
+    }
+    input[type="range"].memory-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      height: 36px;
+      width: 36px;
+      border-radius: 9999px;
+      background: #DF9F34;
+      border: 3px solid #050608;
+      box-shadow: 0 0 20px rgba(223, 159, 52, 0.78), 0 0 8px rgba(166, 49, 59, 0.45);
+    }
+  </style>
+  <script>
+    // Fallback generator for the three riveted brass indicator lamps in Level 3
+    window.handleIndicatorFallback = function (imgEl) {
+      if (!imgEl || imgEl.dataset.fallbackApplied) return;
+      imgEl.dataset.fallbackApplied = 'true';
+      const indicatorsSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 140"><g transform="translate(70,70)"><circle r="46" fill="#5c4528"/><circle r="32" fill="#dc2626"/></g><g transform="translate(210,70)"><circle r="46" fill="#5c4528"/><circle r="32" fill="#16a34a"/></g><g transform="translate(350,70)"><circle r="46" fill="#5c4528"/><circle r="32" fill="#eab308"/></g></svg>`;
+      imgEl.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(indicatorsSvg);
+    };
+
+    // Displays clean slot labels until local photos are dropped into the folder
+    window.showPhotoPlaceholder = function (imgEl) {
+      if (!imgEl) return;
+      imgEl.classList.add('hidden');
+      const parent = imgEl.parentElement;
+      if (parent && parent.classList.contains('artifact-pedestal')) {
+        parent.classList.remove('artifact-pedestal');
+        parent.classList.add('photo-slot');
+      }
+      const placeholder = parent ? parent.querySelector('.photo-placeholder-label') : null;
+      if (placeholder) {
+        placeholder.classList.remove('hidden');
+        placeholder.classList.add('flex');
+      }
+    };
+  </script>
+</head>
+<body class="antialiased selection:bg-crimsonVeil/60 selection:text-parchment">
+
+  <!-- Background Music Player (MP3 Only, Looping, Hidden) -->
+  <audio id="background-music-player" loop preload="auto" aria-hidden="true">
+    <!-- INSERT YOUR MP3 FILE PATH BELOW (MP3 ONLY, e.g., src="your-music-file.mp3") -->
+    <source src="THE WATCHING — Ruined Ward  Official Soundtrack.mp3" type="audio/mpeg" />
+  </audio>
+
+  <!-- Subtle Drifting Fog Layer -->
+  <div id="atmospheric-fog" aria-hidden="true"></div>
+  <!-- Interactive Lantern Cursor Spotlight -->
+  <div id="lantern-overlay" aria-hidden="true"></div>
+  <!-- Ambient Storm & Dust Canvas -->
+  <canvas id="storm-canvas" class="fixed inset-0 pointer-events-none z-10 opacity-45"></canvas>
+
+  <!-- Sticky Glassmorphic Navigation -->
+  <header class="fixed top-0 inset-x-0 z-50 bg-void/90 backdrop-blur-md border-b border-brass/25 shadow-[0_12px_36px_rgba(0,0,0,0.85)]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 sm:gap-4">
+        <a href="#studio" class="flex items-center gap-2.5 group" title="Midnight Wick — Indie Horror Game Studio">
+          <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-abyss border border-amberGlow/60 flex items-center justify-center overflow-hidden shadow-[0_0_20px_rgba(223,159,52,0.24),0_0_12px_rgba(110,29,36,0.28)] group-hover:shadow-[0_0_26px_rgba(243,197,107,0.5)] transition shrink-0">
+            <img
+              src="Midnight Wick Logo.png"
+              alt="Midnight Wick Company Logo"
+              class="w-full h-full object-cover"
+              onerror="showPhotoPlaceholder(this)"
+            />
+            <span class="photo-placeholder-label hidden items-center justify-center font-mono text-[9px] text-amberBright text-center leading-tight p-1">MW</span>
+          </div>
+          <div class="hidden sm:block">
+            <span class="font-display font-bold tracking-[0.16em] text-xs text-amberBright block leading-none">MIDNIGHT WICK</span>
+            <span class="font-mono text-[9px] tracking-widest text-ash uppercase block mt-1">Indie Horror Studio</span>
+          </div>
+        </a>
+
+        <span class="hidden sm:inline-block h-7 w-px bg-gradient-to-b from-transparent via-crimsonAccent/50 to-transparent"></span>
+
+        <a href="#top" class="flex items-center gap-2.5 group">
+          <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-abyss border border-amberGlow/40 flex items-center justify-center overflow-hidden shadow-[0_0_16px_rgba(223,159,52,0.2)] shrink-0">
+            <img
+              src="TheLastTime Logo.png"
+              alt="THE LAST LIGHT Official Emblem"
+              class="w-full h-full object-cover"
+              onerror="showPhotoPlaceholder(this)"
+            />
+            <span class="photo-placeholder-label hidden items-center justify-center font-mono text-[8px] text-amberBright">TLL</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-display font-bold tracking-[0.2em] text-sm sm:text-base text-parchment group-hover:text-amberBright transition leading-none">THE LAST LIGHT</span>
+            <span class="font-mono text-[10px] tracking-widest text-brass uppercase block mt-1">Psychological Horror</span>
+          </div>
+        </a>
+      </div>
+
+      <nav class="hidden xl:flex items-center gap-6 text-xs font-mono uppercase tracking-widest text-ash">
+        <a href="#screening-room" class="hover:text-amberBright transition">Trailer Theater</a>
+        <a href="#story" class="hover:text-amberBright transition">The Story</a>
+        <a href="#relics" class="hover:text-amberBright transition">Photos &amp; Clues</a>
+        <a href="#chapters" class="hover:text-amberBright transition">5 Chapters</a>
+        <a href="#generator-puzzle" class="hover:text-amberBright transition">Power Puzzle</a>
+        <a href="#studio" class="hover:text-amberBright transition">Midnight Wick</a>
+      </nav>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button id="toggle-lantern-btn" type="button" class="flex items-center gap-2 px-3 py-2 rounded-lg bg-slateDark/95 hover:bg-crimsonVeil/35 border border-amberGlow/35 hover:border-amberBright/60 text-xs font-mono text-amberBright transition shadow-[0_0_18px_rgba(223,159,52,0.12)]" title="Press Z to toggle Lantern Beam">
+          <span id="lantern-dot" class="w-2 h-2 rounded-full bg-amberBright shadow-[0_0_8px_#F3C56B]"></span>
+          <span class="hidden sm:inline">Lantern</span>
+          <kbd class="px-1.5 py-0.5 text-[10px] rounded bg-void border border-brass/50 text-parchment">Z</kbd>
+        </button>
+
+        <a href="#screening-room" class="px-3.5 py-2 rounded-lg bg-gradient-to-r from-amberGlow via-amberGlow to-brass text-void font-mono font-semibold text-xs uppercase tracking-wider hover:brightness-110 transition shadow-[0_6px_24px_rgba(223,159,52,0.22)]">
+          Watch Trailer
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO SECTION -->
+  <section id="top" class="relative min-h-screen pt-28 pb-20 flex items-center overflow-hidden border-b border-brass/20 bg-gradient-to-b from-void via-abyss/55 to-void">
+    <div data-parallax="0.18" class="absolute inset-0 pointer-events-none opacity-35">
+      <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(223,159,52,0.12)_0%,_rgba(110,29,36,0.11)_36%,_rgba(5,6,8,0.65)_72%,_#050608_92%)]"></div>
+      <div class="max-w-6xl mx-auto h-full grid grid-cols-3 gap-12 px-8 pt-24 opacity-25">
+        <div class="border-x border-t border-brass/30 rounded-t-full"></div>
+        <div class="border-x border-t border-crimsonAccent/35 rounded-t-full"></div>
+        <div class="border-x border-t border-brass/30 rounded-t-full"></div>
+      </div>
+    </div>
+
+    <div class="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+      <div class="grid lg:grid-cols-12 gap-12 items-center">
+        <div class="lg:col-span-7 space-y-7" data-parallax="-0.06">
+          <div class="flex flex-wrap items-center gap-3">
+            <a href="#studio" class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-abyss/95 border border-amberGlow/45 text-xs font-mono tracking-widest text-amberBright uppercase shadow-[0_0_22px_rgba(223,159,52,0.14)] hover:border-amberBright transition">
+              <span>A MIDNIGHT WICK GAME</span>
+            </a>
+
+            <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slateDark/90 border border-crimsonAccent/40 text-xs font-mono tracking-widest text-ash uppercase">
+              <span class="w-1.5 h-1.5 rounded-full bg-crimsonAccent crimson-ember-pulse"></span>
+              Narrative Stealth Horror • Unity Engine
+            </span>
+          </div>
+
+          <h1 class="font-display text-5xl sm:text-6xl lg:text-7xl font-extrabold tracking-[0.12em] text-parchment leading-[1.06] lantern-title-glow">
+            THE LAST<br />
+            <span class="text-transparent bg-clip-text bg-gradient-to-r from-amberBright via-amberGlow to-crimsonAccent">LIGHT</span>
+          </h1>
+
+          <p class="font-editorial italic text-2xl sm:text-3xl text-amberBright/90 leading-snug">
+            “Find the door before the darkness finds you.”
+          </p>
+
+          <p class="text-ash text-base sm:text-lg leading-relaxed max-w-2xl">
+            Developed by <strong class="text-amberBright font-medium">Midnight Wick</strong>. On a stormy night, a young boy named <strong class="text-parchment font-medium">Adam</strong> wakes on the cold floor of an abandoned orphanage with no memory of how he arrived. Armed with no weapons—only a weak golden beam, silence, and wit—he must evade <strong class="text-parchment font-medium">The Shadow Keeper</strong> and uncover the forgotten truth of his sister, <strong class="text-parchment font-medium">Sara</strong>.
+          </p>
+
+          <blockquote class="relative p-5 sm:p-6 rounded-xl bg-abyss/95 border-l-4 border-crimsonAccent brass-frame max-w-xl">
+            <span class="font-mono text-[10px] uppercase tracking-[0.25em] text-crimsonAccent block mb-2">Torn Note Found Beside the Light</span>
+            <p class="font-editorial italic text-lg sm:text-xl text-parchment/95 leading-relaxed">
+              “If the light goes out, do not move. If you hear someone calling your name, do not answer. Find the door before the darkness finds you.”
+            </p>
+          </blockquote>
+
+          <div class="flex flex-wrap items-center gap-4 pt-2">
+            <a href="#screening-room" class="px-6 py-3.5 rounded-xl bg-gradient-to-r from-amberGlow to-brass text-void font-mono font-semibold text-xs sm:text-sm uppercase tracking-widest hover:brightness-110 transition shadow-[0_12px_32px_rgba(223,159,52,0.24),0_4px_18px_rgba(110,29,36,0.28)] flex items-center gap-2.5">
+              <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+              Enter Screening Room
+            </a>
+            <a href="#chapters" class="px-6 py-3.5 rounded-xl bg-slateDark/90 hover:bg-crimsonVeil/30 border border-brass/45 hover:border-crimsonAccent/60 text-parchment font-mono text-xs sm:text-sm uppercase tracking-widest transition shadow-[0_10px_26px_rgba(0,0,0,0.65)]">
+              Explore 5 Chapters
+            </a>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 relative" data-parallax="0.12">
+          <div class="relative mx-auto max-w-md">
+            <div class="absolute -inset-6 rounded-full bg-crimsonVeil/20 blur-3xl pointer-events-none"></div>
+            <div class="absolute -inset-4 rounded-full bg-amberGlow/12 blur-2xl pointer-events-none"></div>
+
+            <div class="relative rounded-2xl overflow-hidden brass-frame bg-abyss/95 p-4 sm:p-5">
+              <div class="flex items-center justify-between text-[11px] font-mono text-ash pb-3 border-b border-brass/20">
+                <span>PHOTO // 01 — KEY ITEM</span>
+                <span class="text-amberBright">[Z] TOGGLE BEAM</span>
+              </div>
+
+              <div class="relative my-4 rounded-xl artifact-pedestal p-5 h-56 sm:h-64 flex items-center justify-center overflow-hidden group">
+                <img
+                  src="Weathered Brass Lantern.png"
+                  alt="Weathered Brass Lantern"
+                  class="max-h-full max-w-full object-contain drop-shadow-[0_16px_22px_rgba(0,0,0,0.45)] group-hover:scale-105 transition duration-500"
+                  onerror="showPhotoPlaceholder(this)"
+                />
+                <div class="photo-placeholder-label hidden flex-col items-center justify-center text-center p-6">
+                  <span class="font-mono text-xs uppercase tracking-widest text-amberBright">Weathered Brass Lantern</span>
+                  <span class="font-mono text-[11px] text-ash mt-1">src="Weathered Brass Lantern.png"</span>
+                </div>
+                <div class="absolute right-0 inset-y-0 w-1/3 bg-gradient-to-l from-amberGlow/35 to-transparent opacity-0 group-hover:opacity-100 transition duration-500 pointer-events-none"></div>
+              </div>
+
+              <div class="space-y-1.5">
+                <h2 class="font-display text-lg text-parchment tracking-wider">THE GUIDING LANTERN</h2>
+                <p class="text-xs text-ash leading-relaxed">
+                  Illuminates pitch-black corridors, reveals hidden drawings on orphanage walls, and temporarily repels <span class="text-amberBright">The Shadow Keeper</span> during chases.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HUGE CINEMA VIDEO SHOWCASE SCREEN ("THE SCREENING ROOM") -->
+  <section id="screening-room" class="relative z-20 py-24 sm:py-32 bg-gradient-to-b from-void via-abyss/90 to-void border-b border-brass/25">
+    <div class="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-3xl mx-auto mb-12 reveal-up">
+        <span class="font-mono text-xs uppercase tracking-[0.3em] text-amberGlow block mb-3">01 // Cinema Showcase</span>
+        <h2 class="font-display text-3xl sm:text-5xl font-bold tracking-wider text-parchment">THE SCREENING ROOM</h2>
+        <p class="text-ash text-sm sm:text-base mt-4">
+          Widescreen theatrical stage engineered for upcoming gameplay trailers, stealth walkthroughs, and Level 4 chase footage.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-4 mb-5 reveal-up">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="px-4 py-2.5 rounded-lg font-mono text-xs uppercase tracking-wider bg-amberGlow text-void font-semibold shadow-[0_0_20px_rgba(223,159,52,0.2)]">
+            Official Reveal Trailer
+          </span>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <button id="theater-dim-btn" type="button" class="px-4 py-2.5 rounded-lg bg-slateDark/95 hover:bg-crimsonVeil/35 border border-brass/40 hover:border-crimsonAccent/60 text-xs font-mono uppercase tracking-wider text-parchment transition flex items-center gap-2 shadow-[0_8px_20px_rgba(0,0,0,0.65)]">
+            <span class="w-2 h-2 rounded-full bg-crimsonAccent crimson-ember-pulse"></span>
+            <span id="theater-dim-label">Dim Room Lights</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- SINGLE PROMINENT MP4 VIDEO SECTION (Replace "THE_LAST_LIGHT_Teaser.mp4" with your .mp4 file path) -->
+      <div id="cinema-wrapper" class="relative rounded-2xl brass-bezel p-2 sm:p-4 transition-all duration-500 reveal-up">
+        <div class="absolute -inset-3 bg-gradient-to-r from-crimsonVeil/20 via-amberGlow/10 to-crimsonVeil/20 blur-2xl rounded-3xl pointer-events-none -z-10"></div>
+
+        <div class="relative w-full aspect-video bg-[#030405] rounded-xl overflow-hidden border border-brass/30 shadow-[inset_0_0_60px_rgba(0,0,0,0.95)]">
+          <video id="main-video-player" class="w-full h-full object-contain bg-black" controls playsinline>
+            <source src="THE_LAST_LIGHT_Teaser.mp4" type="video/mp4" />
+          </video>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NARRATIVE & FORGOTTEN MEMORIES SECTION -->
+  <section id="story" class="relative z-20 py-24 sm:py-32 border-b border-brass/20 overflow-hidden bg-gradient-to-b from-void via-[#090B0F] to-void">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid lg:grid-cols-12 gap-12 items-start mb-16 reveal-up">
+        <div class="lg:col-span-5">
+          <span class="font-mono text-xs uppercase tracking-[0.3em] text-amberGlow block mb-3">02 // Forgotten Memories</span>
+          <h2 class="font-display text-3xl sm:text-5xl font-bold tracking-wider text-parchment leading-tight">
+            THE PROMISE IN THE DARK
+          </h2>
+        </div>
+        <div class="lg:col-span-7 space-y-4 text-ash text-base sm:text-lg leading-relaxed">
+          <p>
+            Initially, Adam believes <strong class="text-parchment">The Shadow Keeper</strong> stalks the halls only to destroy him. Yet hidden behind rusted basement generators and locked doors lie children’s drawings and torn letters bearing two names: <span class="text-amberBright font-medium">Adam &amp; Sara</span>.
+          </p>
+          <p>
+            Before the storm and the night the power failed, brother and sister played together in the sun-drenched fields beyond the orphanage. When fear made Adam run and leave Sara behind, guilt fractured his memory—trapping Sara’s echo inside the shadows.
+          </p>
+        </div>
+      </div>
+
+      <div class="space-y-10 reveal-up">
+        <div class="rounded-2xl brass-frame bg-abyss/95 p-4 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-4 pb-4 mb-4 border-b border-brass/25">
+            <div>
+              <span class="font-mono text-xs text-amberBright uppercase tracking-widest">Memory Reconstruction // Level 5 Door Panels</span>
+              <h3 class="font-display text-xl sm:text-2xl text-parchment mt-1">Sunlit Past vs. Fragmented Doorway</h3>
+            </div>
+            <span class="font-mono text-xs text-ash">Drag slider to compare intact memory photo &amp; 4-panel door photo</span>
+          </div>
+
+          <div class="relative w-full aspect-[16/8] sm:aspect-[21/9] rounded-xl overflow-hidden select-none photo-slot shadow-[inset_0_0_45px_rgba(0,0,0,0.85)]">
+            <div class="absolute inset-0 flex items-center justify-center">
+              <img
+                src="Fragmented Doorway.jpeg"
+                alt="Segmented Wooden Door Panels Memory Photo"
+                class="w-full h-full object-cover contrast-105 brightness-90"
+                onerror="showPhotoPlaceholder(this)"
+              />
+              <div class="photo-placeholder-label hidden flex-col items-center justify-center text-center p-6">
+                <span class="font-mono text-xs uppercase tracking-widest text-parchment">Fragmented Doorway</span>
+                <span class="font-mono text-[11px] text-ash mt-1">src="Fragmented Doorway.jpeg"</span>
+              </div>
+            </div>
+
+            <div id="memory-clip-layer" class="absolute inset-0 overflow-hidden bg-abyss" style="clip-path: inset(0 50% 0 0);">
+              <img
+                src="Sunlit Past.jpeg"
+                alt="Intact Memory Photo of Children Playing Outside the Orphanage"
+                class="w-full h-full object-cover contrast-105 brightness-95"
+                onerror="showPhotoPlaceholder(this)"
+              />
+              <div class="photo-placeholder-label hidden flex-col items-center justify-center text-center p-6 h-full">
+                <span class="font-mono text-xs uppercase tracking-widest text-amberBright">Sunlit Past</span>
+                <span class="font-mono text-[11px] text-ash mt-1">src="Sunlit Past.jpeg"</span>
+              </div>
+            </div>
+
+            <div id="memory-divider" class="absolute inset-y-0 w-0.5 bg-amberBright shadow-[0_0_16px_#F3C56B,0_0_6px_#A6313B] pointer-events-none" style="left: 50%;"></div>
+
+            <input
+              id="memory-range"
+              type="range"
+              min="0"
+              max="100"
+              value="50"
+              aria-label="Compare intact memory and segmented door panels"
+              class="memory-slider absolute inset-0 w-full h-full opacity-0 z-20"
+            />
+
+            <span class="absolute bottom-3 left-3 px-3 py-1 rounded bg-void/90 border border-brass/45 font-mono text-[11px] text-amberBright pointer-events-none shadow">
+              INTACT MEMORY
+            </span>
+            <span class="absolute bottom-3 right-3 px-3 py-1 rounded bg-void/90 border border-crimsonAccent/45 font-mono text-[11px] text-parchment pointer-events-none shadow">
+              LEVEL 5 DOOR PANELS
+            </span>
+          </div>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-8">
+          <div class="rounded-2xl brass-frame bg-abyss/90 p-5 flex flex-col justify-between" data-parallax="0.04">
+            <div class="rounded-xl overflow-hidden photo-slot mb-4 aspect-[16/8] flex items-center justify-center relative">
+              <img
+                src="Sunlit Past.jpeg"
+                alt="Fragment I: Sunlit Past"
+                class="w-full h-full object-cover brightness-95 hover:scale-105 transition duration-700"
+                onerror="showPhotoPlaceholder(this)"
+              />
+              <div class="photo-placeholder-label hidden flex-col items-center justify-center text-center p-4">
+                <span class="font-mono text-xs uppercase tracking-widest text-amberBright">Sunlit Past</span>
+                <span class="font-mono text-[11px] text-ash mt-1">src="Sunlit Past.jpeg"</span>
+              </div>
+            </div>
+            <div>
+              <span class="font-mono text-[11px] text-amberGlow uppercase tracking-widest">Memory Fragment I</span>
+              <h4 class="font-display text-xl text-parchment mt-1">Days Beneath the Summer Sky</h4>
+              <p class="text-sm text-ash mt-2 leading-relaxed">
+                Adam and Sara laughing with the other orphanage children beside the stone cottage—before the storm extinguished the lights.
+              </p>
+            </div>
+          </div>
+
+          <div class="rounded-2xl brass-frame bg-abyss/90 p-5 flex flex-col justify-between" data-parallax="-0.04">
+            <div class="rounded-xl overflow-hidden photo-slot mb-4 aspect-[16/8] flex items-center justify-center relative">
+              <img
+                src="Fragmented Doorway.jpeg"
+                alt="Fragment II: Fragmented Doorway"
+                class="w-full h-full object-cover brightness-90 hover:scale-105 transition duration-700"
+                onerror="showPhotoPlaceholder(this)"
+              />
+              <div class="photo-placeholder-label hidden flex-col items-center justify-center text-center p-4">
+                <span class="font-mono text-xs uppercase tracking-widest text-amberBright">Fragmented Doorway</span>
+                <span class="font-mono text-[11px] text-ash mt-1">src="Fragmented Doorway.jpeg"</span>
+              </div>
+            </div>
+            <div>
+              <span class="font-mono text-[11px] text-crimsonAccent uppercase tracking-widest">Memory Fragment II • Level 5</span>
+              <h4 class="font-display text-xl text-parchment mt-1">The Final Doorway Panels</h4>
+              <p class="text-sm text-ash mt-2 leading-relaxed">
+                Divided across tall wooden panels beside the final exit. Shining the lantern upon them triggers flashbacks of the night Adam ran away.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EVIDENCE PHOTOS & KEY ITEMS GALLERY -->
+  <section id="relics" class="relative z-20 py-24 sm:py-32 bg-gradient-to-b from-void via-abyss/85 to-void border-b border-brass/20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-3xl mx-auto mb-16 reveal-up">
+        <span class="font-mono text-xs uppercase tracking-[0.3em] text-amberGlow block mb-3">03 // Photographic Evidence &amp; Key Items</span>
+        <h2 class="font-display text-3xl sm:text-5xl font-bold tracking-wider text-parchment">RELICS OF THE ORPHANAGE</h2>
+        <p class="text-ash text-sm sm:text-base mt-4">
+          Every object left behind in the dust carries a mechanical purpose or an echo of Sara’s voice.
+        </p>
+      </div>
+
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
+        <!-- Photo 1: Weathered Brass Lantern -->
+        <article class="rounded-2xl brass-frame bg-slateDark/80 p-5 flex flex-col justify-between reveal-up group hover:border-amberGlow/70 transition">
+          <div>
+            <div class="flex justify-between items-center font-mono text-[11px] text-ash mb-3">
+              <span>PHOTO 01 // LIGHT SOURCE</span>
+              <span class="text-amberBright">ALL LEVELS</span>
+            </div>
+            <div class="artifact-pedestal rounded-xl h-56 p-5 flex items-center justify-center overflow-hidden relative">
+              <img
+                src="Weathered Brass Lantern.png"
+                alt="Weathered Brass Lantern"
+                class="max-h-full max-w-full object-contain drop-shadow-md group-hover:scale-105 transition duration-500"
+                onerror="showPhotoPlaceholder(this)"
+              />
+              <div class="photo-placeholder-label hidden flex-col items-center justify-center text-center p-4">
+                <span class="font-mono text-xs uppercase tracking-widest text-amberBright">Weathered Brass Lantern</span>
+                <span class="font-mono text-[11px] text-ash mt-1">src="Weathered Brass Lantern.png"</span>
+              </div>
+            </div>
+            <h3 class="font-display text-xl text-parchment mt-5">Weathered Brass Lantern</h3>
+            <p class="text-sm text-ash mt-2 leading-relaxed">
+              Pierces dark hallways, uncovers hidden wall markings, and forces The Shadow Keeper to retreat for vital seconds.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-brass/20 font-mono text-[11px] text-amberGlow">
+            MECHANIC: [Z] TOGGLE &amp; SHADOW REPULSION
+          </div>
+        </article>
+
+        <!-- Photo 2: Forgotten Room Key -->
+        <article class="rounded-2xl brass-frame bg-slateDark/80 p-5 flex flex-col justify-between reveal-up group hover:border-amberGlow/70 transition">
+          <div>
+            <div class="flex justify-between items-center font-mono text-[11px] text-ash mb-3">
+              <span>PHOTO 02 // COLLECTIBLE</span>
+              <span class="text-amberBright">LEVEL 01</span>
+            </div>
+            <div class="artifact-pedestal rounded-xl h-56 p-5 flex items-center justify-center overflow-hidden relative">
+              <img
+                src="Forgotten Room Key.png"
+                alt="Forgotten Room Key"
+                class="max-h-full max-w-full object-contain drop-shadow-md group-hover:scale-105 transition duration-500"
+                onerror="showPhotoPlaceholder(this)"
+              />
+              <div class="photo-placeholder-label hidden flex-col items-center justify-center text-center p-4">
+                <span class="font-mono text-xs uppercase tracking-widest text-amberBright">Forgotten Room Key</span>
+                <span class="font-mono text-[11px] text-ash mt-1">src="Forgotten Room Key.png"</span>
+              </div>
+            </div>
+            <h3 class="font-display text-xl text-parchment mt-5">Forgotten Room Key</h3>
+            <p class="text-sm text-ash mt-2 leading-relaxed">
+              Rests atop a high wooden shelf in Level 1. Adam must push a wooden box beneath the shelf to climb up and unlock the bedroom door.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-brass/20 font-mono text-[11px] text-amberGlow">
+            MECHANIC: PHYSICS BOX CLIMB &amp; UNLOCK
+          </div>
+        </article>
+
+        <!-- Photo 3: Cracked Glass Vial -->
+        <article class="rounded-2xl brass-frame bg-slateDark/80 p-5 flex flex-col justify-between reveal-up group hover:border-amberGlow/70 transition">
+          <div>
+            <div class="flex justify-between items-center font-mono text-[11px] text-ash mb-3">
+              <span>PHOTO 03 // ENVIRONMENTAL LORE</span>
+              <span class="text-amberBright">LEVEL 01–03</span>
+            </div>
+            <div class="artifact-pedestal rounded-xl h-56 p-4 flex items-center justify-center overflow-hidden relative">
+              <img
+                src="Cracked Glass Vial.png"
+                alt="Cracked Glass Vial"
+                class="max-h-full max-w-full object-contain drop-shadow-md group-hover:scale-105 transition duration-500"
+                onerror="showPhotoPlaceholder(this)"
+              />
+              <div class="photo-placeholder-label hidden flex-col items-center justify-center text-center p-4">
+                <span class="font-mono text-xs uppercase tracking-widest text-amberBright">Cracked Glass Vial</span>
+                <span class="font-mono text-[11px] text-ash mt-1">src="Cracked Glass Vial.png"</span>
+              </div>
+            </div>
+            <h3 class="font-display text-xl text-parchment mt-5">Cracked Glass Vial</h3>
+            <p class="text-sm text-ash mt-2 leading-relaxed">
+              A dust-coated corked glass vessel found among the orphanage shelves—a quiet witness to the years the building stood sealed.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-brass/20 font-mono text-[11px] text-amberGlow">
+            MECHANIC: ENVIRONMENTAL STORYTELLING
+          </div>
+        </article>
+
+        <!-- Photo 4: The Old Doll -->
+        <article class="rounded-2xl brass-frame bg-slateDark/80 p-5 flex flex-col justify-between reveal-up group hover:border-crimsonAccent/70 transition sm:col-span-1 lg:col-span-1">
+          <div>
+            <div class="flex justify-between items-center font-mono text-[11px] text-ash mb-3">
+              <span>PHOTO 04 // AUDIO TRIGGER</span>
+              <span class="text-crimsonAccent">LEVEL 01 &amp; 05</span>
+            </div>
+            <div class="artifact-pedestal rounded-xl h-64 p-4 flex items-center justify-center overflow-hidden relative">
+              <img
+                src="The Old Doll.png"
+                alt="The Old Doll"
+                class="max-h-full max-w-full object-contain drop-shadow-md group-hover:scale-105 transition duration-500"
+                onerror="showPhotoPlaceholder(this)"
+              />
+              <div class="photo-placeholder-label hidden flex-col items-center justify-center text-center p-4">
+                <span class="font-mono text-xs uppercase tracking-widest text-amberBright">The Old Doll</span>
+                <span class="font-mono text-[11px] text-ash mt-1">src="The Old Doll.png"</span>
+              </div>
+            </div>
+            <h3 class="font-display text-xl text-parchment mt-5">The Old Doll</h3>
+            <p class="text-sm text-ash mt-2 leading-relaxed">
+              Interacting with this jointed porcelain figure in Level 1 triggers the brief, haunting echo of a little girl’s laughter before abrupt silence.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-crimsonAccent/25 font-mono text-[11px] text-amberGlow">
+            MECHANIC: [E] INTERACT • MEMORY ECHO
+          </div>
+        </article>
+
+        <!-- Photo 5: Sara's Clockwork Companion -->
+        <article class="rounded-2xl brass-frame bg-slateDark/80 p-5 flex flex-col justify-between reveal-up group hover:border-amberGlow/70 transition sm:col-span-2 lg:col-span-2">
+          <div class="grid md:grid-cols-12 gap-6 items-center h-full">
+            <div class="md:col-span-5 artifact-pedestal rounded-xl h-64 p-4 flex items-center justify-center overflow-hidden relative">
+              <img
+                src="Sara’s Clockwork Companion.png"
+                alt="Sara’s Clockwork Companion"
+                class="max-h-full max-w-full object-contain drop-shadow-md group-hover:scale-105 transition duration-500"
+                onerror="showPhotoPlaceholder(this)"
+              />
+              <div class="photo-placeholder-label hidden flex-col items-center justify-center text-center p-4">
+                <span class="font-mono text-xs uppercase tracking-widest text-amberBright">Sara’s Clockwork Companion</span>
+                <span class="font-mono text-[11px] text-ash mt-1">src="Sara’s Clockwork Companion.png"</span>
+              </div>
+            </div>
+            <div class="md:col-span-7 flex flex-col justify-between h-full py-1">
+              <div>
+                <div class="flex justify-between items-center font-mono text-[11px] text-ash mb-2">
+                  <span>PHOTO 05 // SARA’S KEEPSAKE</span>
+                  <span class="text-amberBright">MEMORY SYMBOL</span>
+                </div>
+                <h3 class="font-display text-2xl text-parchment">Sara’s Clockwork Companion</h3>
+                <p class="text-sm sm:text-base text-ash mt-3 leading-relaxed">
+                  Featuring a tarnished brass winding key and tattered dress, this doll reappears in the Level 5 picture panels—linking Adam’s fractured recollections back to the sister he promised never to leave alone.
+                </p>
+                <blockquote class="mt-4 pl-3 border-l-2 border-crimsonAccent/70 font-editorial italic text-lg text-parchment/90">
+                  “You promised you would never leave me alone.”
+                </blockquote>
+              </div>
+              <div class="mt-4 pt-3 border-t border-brass/20 font-mono text-[11px] text-amberGlow">
+                LORE SIGNIFICANCE: FINAL SEQUENCE CLUE
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- THE FIVE CHAPTERS — PARALLAX PROGRESSION TIMELINE -->
+  <section id="chapters" class="relative z-20 py-24 sm:py-32 border-b border-brass/20 bg-gradient-to-b from-void via-[#080A0E] to-void">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-3xl mx-auto mb-20 reveal-up">
+        <span class="font-mono text-xs uppercase tracking-[0.3em] text-amberGlow block mb-3">04 // Level Architecture</span>
+        <h2 class="font-display text-3xl sm:text-5xl font-bold tracking-wider text-parchment">FIVE CHAPTERS OF DESCENT</h2>
+        <p class="text-ash text-sm sm:text-base mt-4">
+          Each level evolves core gameplay from quiet exploration and stealth to high-speed survival and memory restoration.
+        </p>
+      </div>
+
+      <div class="relative space-y-12 before:content-[''] before:absolute before:left-4 md:before:left-1/2 before:top-2 before:bottom-2 before:w-px before:bg-gradient-to-b before:from-amberGlow before:via-crimsonAccent/50 before:to-transparent">
+
+        <!-- Level 1 -->
+        <div class="relative pl-12 md:pl-0 md:grid md:grid-cols-2 md:gap-12 items-center reveal-up">
+          <div class="md:text-right space-y-2.5">
+            <span class="font-mono text-xs text-amberGlow uppercase tracking-widest">Chapter 01 // Awakening</span>
+            <h3 class="font-display text-2xl sm:text-3xl text-parchment">The Forgotten Room</h3>
+            <p class="text-sm text-ash leading-relaxed">
+              Rain lashes the windows as Adam wakes in darkness. Inspect the old doll, read the torn note inside the wardrobe, and push a wooden box to reach the brass key on a high shelf. As the door unlocks, the lights die—and a whisper echoes: <em>“I found you...”</em>
+            </p>
+          </div>
+          <div class="hidden md:flex items-center justify-start">
+            <div class="p-4 rounded-xl brass-frame bg-abyss/95 flex items-center gap-4">
+              <div class="w-20 h-16 rounded-lg artifact-pedestal p-2 overflow-hidden flex items-center justify-center shrink-0 relative">
+                <img src="Forgotten Room Key.png" alt="Level 1 Key Photo" class="max-h-full max-w-full object-contain" onerror="showPhotoPlaceholder(this)"/>
+                <span class="photo-placeholder-label hidden font-mono text-[9px] text-amberBright text-center px-1">Key Photo</span>
+              </div>
+              <div class="font-mono text-xs text-ash">
+                <span class="text-parchment block font-semibold">Core Mechanics</span>
+                Movement, Physics Box Push, Key Pickup &amp; Flickering Lights
+              </div>
+            </div>
+          </div>
+          <span class="absolute left-2.5 md:left-1/2 md:-translate-x-1/2 top-2 w-3.5 h-3.5 rounded-full bg-amberBright shadow-[0_0_12px_#F3C56B]"></span>
+        </div>
+
+        <!-- Level 2 -->
+        <div class="relative pl-12 md:pl-0 md:grid md:grid-cols-2 md:gap-12 items-center reveal-up">
+          <div class="hidden md:flex items-center justify-end">
+            <div class="p-4 rounded-xl brass-frame bg-abyss/95 flex items-center gap-4 max-w-md">
+              <div class="font-mono text-xs text-ash text-right">
+                <span class="text-amberBright block mb-1">WALL INSCRIPTION</span>
+                “Light protects you, but it also reveals your location.”
+              </div>
+              <div class="w-40 h-16 rounded-lg photo-slot overflow-hidden flex items-center justify-center shrink-0 relative">
+                <img src="level2.jpeg" alt="Level 2 Silent Hallway Photo" class="w-full h-full object-cover brightness-90" onerror="showPhotoPlaceholder(this)"/>
+                <span class="photo-placeholder-label hidden font-mono text-[9px] text-amberBright text-center px-1">Ch.02 Photo</span>
+              </div>
+            </div>
+          </div>
+          <div class="space-y-2.5">
+            <span class="font-mono text-xs text-amberGlow uppercase tracking-widest">Chapter 02 // Stealth</span>
+            <h3 class="font-display text-2xl sm:text-3xl text-parchment">The Silent Hallway</h3>
+            <p class="text-sm text-ash leading-relaxed">
+              Heavy footsteps announce <strong class="text-parchment">The Shadow Keeper</strong>. Adam must crouch beneath tables, slip inside open wardrobes, and douse his lantern when the patrol turns—reaching an unpowered metal door marked with a lightning emblem.
+            </p>
+          </div>
+          <span class="absolute left-2.5 md:left-1/2 md:-translate-x-1/2 top-2 w-3.5 h-3.5 rounded-full bg-brass border-2 border-amberBright"></span>
+        </div>
+
+        <!-- Level 3 -->
+        <div class="relative pl-12 md:pl-0 md:grid md:grid-cols-2 md:gap-12 items-center reveal-up">
+          <div class="md:text-right space-y-2.5">
+            <span class="font-mono text-xs text-amberGlow uppercase tracking-widest">Chapter 03 // Engineering</span>
+            <h3 class="font-display text-2xl sm:text-3xl text-parchment">The Broken Generator</h3>
+            <p class="text-sm text-ash leading-relaxed">
+              In the flooded basement, Adam recovers a missing <strong class="text-parchment">Fuse</strong> and <strong class="text-parchment">Metal Handle</strong>, activates the control switches in order (<span class="font-mono text-amberBright">RED → YELLOW → GREEN</span>), and uncovers a hidden drawing signed <em>“Adam &amp; Sara.”</em>
+            </p>
+          </div>
+          <div class="hidden md:flex items-center justify-start">
+            <div class="p-4 rounded-xl brass-frame bg-abyss/95 flex items-center gap-4">
+              <div class="w-40 h-16 rounded-lg photo-slot overflow-hidden flex items-center justify-center shrink-0 relative">
+                <img src="WhatsApp Image 2026-12-13 at 01.58.34.png" alt="Level 3 Generator Photo" class="w-full h-full object-cover brightness-90" onerror="showPhotoPlaceholder(this)"/>
+                <span class="photo-placeholder-label hidden font-mono text-[9px] text-amberBright text-center px-1">Ch.03 Photo</span>
+              </div>
+              <div class="font-mono text-xs text-ash">
+                <span class="text-parchment block font-semibold">Power Sequence</span>
+                RED → YELLOW → GREEN
+              </div>
+            </div>
+          </div>
+          <span class="absolute left-2.5 md:left-1/2 md:-translate-x-1/2 top-2 w-3.5 h-3.5 rounded-full bg-brass border-2 border-amberBright"></span>
+        </div>
+
+        <!-- Level 4 -->
+        <div class="relative pl-12 md:pl-0 md:grid md:grid-cols-2 md:gap-12 items-center reveal-up">
+          <div class="hidden md:flex items-center justify-end">
+            <div class="p-4 rounded-xl brass-frame bg-abyss/95 border-crimsonAccent/35 flex items-center gap-4 max-w-md shadow-[0_18px_45px_rgba(0,0,0,0.9),0_0_24px_rgba(110,29,36,0.16)]">
+              <div class="font-mono text-xs text-ash text-right">
+                <span class="text-crimsonAccent block mb-1">WARNING // CHASE SEQUENCE</span>
+                Sprint, slide beneath pipes, aim lantern to repel shadow, and leap the collapsing ledge.
+              </div>
+              <div class="w-40 h-16 rounded-lg photo-slot overflow-hidden flex items-center justify-center shrink-0 relative">
+                <img src="level4.jpeg" alt="Level 4 Chase Photo" class="w-full h-full object-cover brightness-90" onerror="showPhotoPlaceholder(this)"/>
+                <span class="photo-placeholder-label hidden font-mono text-[9px] text-amberBright text-center px-1">Ch.04 Photo</span>
+              </div>
+            </div>
+          </div>
+          <div class="space-y-2.5">
+            <span class="font-mono text-xs text-crimsonAccent uppercase tracking-widest">Chapter 04 // Survival</span>
+            <h3 class="font-display text-2xl sm:text-3xl text-parchment">The Shadow’s Chase</h3>
+            <p class="text-sm text-ash leading-relaxed">
+              Inside the Forbidden Hall, Adam finds a shattered lantern and hears Sara plead: <em>“Adam, don’t leave me here again...”</em> The Shadow Keeper erupts into full view, triggering a breathless sprint across collapsing platforms where only aimed lantern light buys precious seconds.
+            </p>
+          </div>
+          <span class="absolute left-2.5 md:left-1/2 md:-translate-x-1/2 top-2 w-3.5 h-3.5 rounded-full bg-crimsonAccent shadow-[0_0_14px_rgba(166,49,59,0.75)] border border-amberBright/70"></span>
+        </div>
+
+        <!-- Level 5 -->
+        <div class="relative pl-12 md:pl-0 md:grid md:grid-cols-2 md:gap-12 items-center reveal-up">
+          <div class="md:text-right space-y-2.5">
+            <span class="font-mono text-xs text-amberGlow uppercase tracking-widest">Chapter 05 // Truth</span>
+            <h3 class="font-display text-2xl sm:text-3xl text-parchment">The Last Light</h3>
+            <p class="text-sm text-ash leading-relaxed">
+              Silence returns. By arranging the three memory panels in chronological order, the massive wooden door opens in golden light. Adam realizes the silhouette was never a monster—but Sara’s memory waiting to be remembered. At sunrise outside, his shadow shows two children holding hands.
+            </p>
+          </div>
+          <div class="hidden md:flex items-center justify-start">
+            <div class="p-4 rounded-xl brass-frame bg-abyss/95 flex items-center gap-4">
+              <div class="w-24 h-16 rounded-lg photo-slot overflow-hidden flex items-center justify-center shrink-0 relative">
+                <img src="Fragmented Doorway.jpeg" alt="Level 5 Memory Panels Photo" class="w-full h-full object-cover brightness-90" onerror="showPhotoPlaceholder(this)"/>
+                <span class="photo-placeholder-label hidden font-mono text-[9px] text-amberBright text-center px-1">Ch.05 Photo</span>
+              </div>
+              <div class="font-mono text-xs text-ash">
+                <span class="text-amberBright block font-semibold">Ending Unlocked</span>
+                “You finally remembered me.”
+              </div>
+            </div>
+          </div>
+          <span class="absolute left-2.5 md:left-1/2 md:-translate-x-1/2 top-2 w-3.5 h-3.5 rounded-full bg-amberBright shadow-[0_0_16px_#F3C56B]"></span>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- PLAYABLE LEVEL 3 GENERATOR MINI-PUZZLE (RED, YELLOW, GREEN LIGHTS KEPT INTACT) -->
+  <section id="generator-puzzle" class="relative z-20 py-24 sm:py-32 bg-gradient-to-b from-void via-abyss/95 to-void border-b border-brass/25">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-12 reveal-up">
+        <span class="font-mono text-xs uppercase tracking-[0.3em] text-amberGlow block mb-3">05 // Interactive Terminal</span>
+        <h2 class="font-display text-3xl sm:text-5xl font-bold tracking-wider text-parchment">RESTORE BASEMENT POWER</h2>
+        <p class="text-ash text-sm sm:text-base mt-3">
+          Test the Level 3 generator circuit. Consult the faded wall clue and engage the three brass switches in the proper sequence.
+        </p>
+      </div>
+
+      <div class="rounded-2xl brass-bezel p-6 sm:p-10 reveal-up">
+        <div class="grid lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-6 space-y-5">
+            <div class="flex items-center justify-between font-mono text-xs text-ash">
+              <span>GENERATOR UNIT // B-03</span>
+              <span id="gen-status-badge" class="px-2.5 py-1 rounded bg-crimsonVeil/45 border border-crimsonAccent/50 text-parchment">OFFLINE</span>
+            </div>
+
+            <div class="relative artifact-pedestal rounded-xl p-5 border border-brass/40">
+              <img
+                src="WhatsApp Image 2026-12-13 at 01.58.34.png"
+                alt="Three Riveted Brass Indicator Lights: Red, Green, Yellow"
+                class="w-full h-32 sm:h-36 object-contain"
+                onerror="handleIndicatorFallback(this)"
+              />
+              <div class="grid grid-cols-3 gap-2 mt-3 text-center font-mono text-[11px]">
+                <div id="lamp-status-RED" class="py-1 rounded bg-void/90 text-ash border border-brass/30">RED: STANDBY</div>
+                <div id="lamp-status-GREEN" class="py-1 rounded bg-void/90 text-ash border border-brass/30">GREEN: STANDBY</div>
+                <div id="lamp-status-YELLOW" class="py-1 rounded bg-void/90 text-ash border border-brass/30">YELLOW: STANDBY</div>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-xl bg-void/90 border border-brass/30 flex items-center justify-between shadow-inner">
+              <span class="font-mono text-xs text-ash">FADED WALL DRAWING:</span>
+              <span class="font-mono text-xs sm:text-sm font-semibold tracking-wider">
+                <span class="text-crimsonAccent">RED</span> → <span class="text-amberBright">YELLOW</span> → <span class="text-emerald-400">GREEN</span>
+              </span>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6 space-y-5">
+            <div class="relative artifact-pedestal rounded-xl p-4 h-44 sm:h-48 flex items-center justify-center overflow-hidden border border-brass/40">
+              <img
+                src="RESTORE BASEMENT POWER.png"
+                alt="Restore Basement Power Switch Panel"
+                class="max-h-full max-w-full object-contain drop-shadow-md"
+                onerror="showPhotoPlaceholder(this)"
+              />
+              <div class="photo-placeholder-label hidden flex-col items-center justify-center text-center p-4">
+                <span class="font-mono text-xs uppercase tracking-widest text-amberBright">RESTORE BASEMENT POWER</span>
+                <span class="font-mono text-[11px] text-ash mt-1">src="RESTORE BASEMENT POWER.png"</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3">
+              <button type="button" data-switch="GREEN" class="gen-switch-btn py-3.5 rounded-xl bg-slateDark/95 hover:bg-emerald-950/60 border border-brass/45 hover:border-emerald-400 font-mono text-xs sm:text-sm font-semibold text-parchment transition active:scale-95 shadow-[0_8px_20px_rgba(0,0,0,0.65)]">
+                PRESS GREEN
+              </button>
+              <button type="button" data-switch="YELLOW" class="gen-switch-btn py-3.5 rounded-xl bg-slateDark/95 hover:bg-amber-950/60 border border-brass/45 hover:border-amberBright font-mono text-xs sm:text-sm font-semibold text-parchment transition active:scale-95 shadow-[0_8px_20px_rgba(0,0,0,0.65)]">
+                PRESS YELLOW
+              </button>
+              <button type="button" data-switch="RED" class="gen-switch-btn py-3.5 rounded-xl bg-slateDark/95 hover:bg-crimsonVeil/55 border border-brass/45 hover:border-crimsonAccent font-mono text-xs sm:text-sm font-semibold text-parchment transition active:scale-95 shadow-[0_8px_20px_rgba(0,0,0,0.65)]">
+                PRESS RED
+              </button>
+            </div>
+
+            <div id="puzzle-feedback" class="p-4 rounded-xl bg-void/95 border border-brass/30 font-mono text-xs text-ash min-h-[68px] flex items-center justify-between gap-4 shadow-inner">
+              <span id="puzzle-message">Input sequence: [ _ , _ , _ ]</span>
+              <button id="puzzle-reset-btn" type="button" class="px-3 py-1.5 rounded bg-slateDark hover:bg-crimsonVeil/40 text-parchment border border-brass/40 shrink-0 transition">
+                Reset
+              </button>
+            </div>
+
+            <div id="puzzle-secret-reward" class="hidden p-5 rounded-xl bg-gradient-to-r from-amberGlow/18 via-crimsonVeil/22 to-brass/10 border border-amberBright/60 space-y-1.5 shadow-[0_0_28px_rgba(223,159,52,0.12)]">
+              <span class="font-mono text-[11px] uppercase tracking-widest text-amberBright">POWER RESTORED • HALLWAY DOOR UNLOCKED</span>
+              <p class="font-editorial italic text-lg text-parchment">
+                Behind the humming generator, your lantern illuminates a crayon drawing of two children holding hands: <strong>“Adam &amp; Sara”</strong>. “Who is this girl? Why do I feel like I know her?”
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTROLS & UNITY ENGINE ARCHITECTURE -->
+  <section id="systems" class="relative z-20 py-24 sm:py-28 border-b border-brass/20 bg-gradient-to-b from-void via-[#090B0F] to-void">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid lg:grid-cols-12 gap-12">
+        <div class="lg:col-span-5 space-y-6 reveal-up">
+          <span class="font-mono text-xs uppercase tracking-[0.3em] text-amberGlow block mb-3">06 // Field Controls</span>
+          <h2 class="font-display text-3xl font-bold tracking-wider text-parchment">SURVIVAL INPUTS</h2>
+          <p class="text-sm text-ash leading-relaxed">
+            Designed for intuitive keyboard navigation—balancing quiet footsteps, physics interaction, and split-second lantern defense.
+          </p>
+
+          <div class="space-y-3 pt-2">
+            <div class="flex items-center justify-between p-4 rounded-xl bg-abyss/95 brass-frame">
+              <div class="flex items-center gap-2">
+                <kbd class="px-3 py-1.5 rounded-lg bg-slateDark border border-brass/50 font-mono text-xs text-amberBright shadow">A / D</kbd>
+                <span class="text-xs text-ash">or</span>
+                <kbd class="px-3 py-1.5 rounded-lg bg-slateDark border border-brass/50 font-mono text-xs text-amberBright shadow">← / →</kbd>
+              </div>
+              <span class="font-mono text-xs text-parchment uppercase">Move Left &amp; Right</span>
+            </div>
+
+            <div class="flex items-center justify-between p-4 rounded-xl bg-abyss/95 brass-frame">
+              <kbd class="px-4 py-1.5 rounded-lg bg-slateDark border border-brass/50 font-mono text-xs text-amberBright shadow">SPACE</kbd>
+              <span class="font-mono text-xs text-parchment uppercase">Jump / Climb Crate</span>
+            </div>
+
+            <div class="flex items-center justify-between p-4 rounded-xl bg-abyss/95 brass-frame">
+              <kbd class="px-3.5 py-1.5 rounded-lg bg-slateDark border border-brass/50 font-mono text-xs text-amberBright shadow">E</kbd>
+              <span class="font-mono text-xs text-parchment uppercase">Interact / Push / Hide</span>
+            </div>
+
+            <div class="flex items-center justify-between p-4 rounded-xl bg-abyss/95 brass-frame">
+              <kbd class="px-3.5 py-1.5 rounded-lg bg-slateDark border border-brass/50 font-mono text-xs text-amberBright shadow">Z</kbd>
+              <span class="font-mono text-xs text-parchment uppercase">Toggle Lantern Light</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 space-y-6 reveal-up">
+          <span class="font-mono text-xs uppercase tracking-[0.3em] text-amberGlow block">Technical Blueprint</span>
+          <h2 class="font-display text-3xl font-bold tracking-wider text-parchment">CORE UNITY ARCHITECTURE</h2>
+
+          <div class="grid sm:grid-cols-2 gap-4 pt-2">
+            <div class="p-5 rounded-xl bg-abyss/95 brass-frame">
+              <span class="font-mono text-[11px] text-amberBright">SYS // 01</span>
+              <h3 class="font-display text-lg text-parchment mt-1">Player Controller</h3>
+              <p class="text-xs text-ash mt-1.5 leading-relaxed">Responsive 2.5D/side-scrolling walking, jumping, crouching under pipes, and physics box pushing.</p>
+            </div>
+
+            <div class="p-5 rounded-xl bg-abyss/95 brass-frame">
+              <span class="font-mono text-[11px] text-crimsonAccent">SYS // 02</span>
+              <h3 class="font-display text-lg text-parchment mt-1">Enemy Patrol &amp; Chase AI</h3>
+              <p class="text-xs text-ash mt-1.5 leading-relaxed">Sound &amp; sightline detection for The Shadow Keeper, dynamic pursuit, and light-repulsion states.</p>
+            </div>
+
+            <div class="p-5 rounded-xl bg-abyss/95 brass-frame">
+              <span class="font-mono text-[11px] text-amberBright">SYS // 03</span>
+              <h3 class="font-display text-lg text-parchment mt-1">Lantern &amp; Revelation System</h3>
+              <p class="text-xs text-ash mt-1.5 leading-relaxed">Dynamic volumetric cone lighting that exposes hidden wall clues while risking enemy detection.</p>
+            </div>
+
+            <div class="p-5 rounded-xl bg-abyss/95 brass-frame">
+              <span class="font-mono text-[11px] text-amberBright">SYS // 04</span>
+              <h3 class="font-display text-lg text-parchment mt-1">Door &amp; Puzzle Logic</h3>
+              <p class="text-xs text-ash mt-1.5 leading-relaxed">Ordered generator switch circuits, key-locked doors, and Level 5 sequential memory panels.</p>
+            </div>
+
+            <div class="p-5 rounded-xl bg-abyss/95 brass-frame">
+              <span class="font-mono text-[11px] text-amberBright">SYS // 05</span>
+              <h3 class="font-display text-lg text-parchment mt-1">Collectible Inventory</h3>
+              <p class="text-xs text-ash mt-1.5 leading-relaxed">Tracks room keys, basement fuses, and metal generator handles across interconnected rooms.</p>
+            </div>
+
+            <div class="p-5 rounded-xl bg-abyss/95 brass-frame">
+              <span class="font-mono text-[11px] text-amberBright">SYS // 06</span>
+              <h3 class="font-display text-lg text-parchment mt-1">Checkpoints &amp; Scene Flow</h3>
+              <p class="text-xs text-ash mt-1.5 leading-relaxed">Instant checkpoint recovery during chase sequences and seamless flashback cutscene transitions.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MIDNIGHT WICK STUDIO SHOWCASE SECTION -->
+  <section id="studio" class="relative z-20 py-24 sm:py-32 bg-gradient-to-b from-void via-abyss/95 to-void border-b border-brass/25">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="rounded-3xl brass-bezel p-8 sm:p-12 lg:p-14 reveal-up">
+        <div class="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          <div class="lg:col-span-5 flex flex-col items-center text-center">
+            <div class="relative w-52 h-52 sm:w-60 sm:h-60 rounded-full photo-slot border-2 border-amberGlow/60 p-2 shadow-[0_0_65px_rgba(223,159,52,0.18),0_0_36px_rgba(110,29,36,0.22)] overflow-hidden flex items-center justify-center">
+              <img
+                src="Midnight Wick Logo.png"
+                alt="Midnight Wick Studio Photo"
+                class="w-full h-full rounded-full object-cover"
+                onerror="showPhotoPlaceholder(this)"
+              />
+              <div class="photo-placeholder-label hidden flex-col items-center justify-center text-center p-4">
+                <span class="font-mono text-xs uppercase tracking-widest text-amberBright">Studio Logo Photo</span>
+                <span class="font-mono text-[10px] text-ash mt-1">src="Midnight Wick Logo.png"</span>
+              </div>
+            </div>
+            <span class="mt-4 font-mono text-[11px] uppercase tracking-[0.28em] text-amberBright">
+              Midnight Wick • Official Studio Crest
+            </span>
+          </div>
+
+          <div class="lg:col-span-7 space-y-6">
+            <div>
+              <span class="font-mono text-xs uppercase tracking-[0.3em] text-amberGlow block mb-2">07 // Indie Horror Studio</span>
+              <h2 class="font-display text-3xl sm:text-5xl font-bold tracking-wider text-parchment">MIDNIGHT WICK</h2>
+              <p class="font-editorial italic text-xl sm:text-2xl text-amberBright/90 mt-2">
+                “Where a single flame in the dark illuminates what memory tried to hide.”
+              </p>
+            </div>
+
+            <p class="text-ash text-sm sm:text-base leading-relaxed">
+              <strong class="text-parchment">Midnight Wick</strong> is the indie horror game studio behind <strong class="text-amberBright">THE LAST LIGHT</strong>. We craft atmospheric narrative experiences built around fragile light, stealth survival, environmental puzzles, and emotional mystery.
+            </p>
+
+            <div class="grid sm:grid-cols-3 gap-4 pt-1">
+              <div class="p-4 rounded-xl bg-void/90 border border-brass/30 shadow-inner">
+                <span class="font-mono text-[10px] uppercase tracking-widest text-amberGlow block">Debut Title</span>
+                <span class="font-display text-base text-parchment mt-1 block">THE LAST LIGHT</span>
+              </div>
+              <div class="p-4 rounded-xl bg-void/90 border border-brass/30 shadow-inner">
+                <span class="font-mono text-[10px] uppercase tracking-widest text-amberGlow block">Structure</span>
+                <span class="font-display text-base text-parchment mt-1 block">5 Horror Chapters</span>
+              </div>
+              <div class="p-4 rounded-xl bg-void/90 border border-crimsonAccent/35 shadow-inner">
+                <span class="font-mono text-[10px] uppercase tracking-widest text-crimsonAccent block">Engine</span>
+                <span class="font-display text-base text-parchment mt-1 block">Unity 3D / 2.5D</span>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-4 pt-2">
+              <a href="#screening-room" class="px-5 py-3 rounded-xl bg-gradient-to-r from-amberGlow to-brass text-void font-mono font-semibold text-xs uppercase tracking-widest hover:brightness-110 transition shadow-[0_8px_24px_rgba(223,159,52,0.22)]">
+                Watch Game Trailer
+              </a>
+              <a href="mailto:contact@midnightwick.studio" class="px-5 py-3 rounded-xl bg-slateDark/95 hover:bg-crimsonVeil/35 border border-brass/45 hover:border-crimsonAccent/60 text-parchment font-mono text-xs uppercase tracking-widest transition">
+                Contact Midnight Wick
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="relative z-20 bg-void py-14 border-t border-crimsonVeil/25">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-6">
+      <div class="flex items-center gap-3.5">
+        <div class="w-10 h-10 rounded-full bg-slateDark border border-amberGlow/50 flex items-center justify-center overflow-hidden shrink-0">
+          <img
+            src="Midnight Wick Logo.png"
+            alt="Midnight Wick Studio Logo"
+            class="w-full h-full object-cover"
+            onerror="showPhotoPlaceholder(this)"
+          />
+          <span class="photo-placeholder-label hidden items-center justify-center font-mono text-[9px] text-amberBright">MW</span>
+        </div>
+        <div>
+          <span class="font-display font-bold tracking-[0.2em] text-sm text-parchment block">MIDNIGHT WICK</span>
+          <span class="font-mono text-[11px] text-ash">Creators of <strong class="text-amberBright font-normal">THE LAST LIGHT</strong> • © 2026 All Rights Reserved</span>
+        </div>
+      </div>
+
+      <p class="font-editorial italic text-base text-ash text-center">
+        “Find the door before the darkness finds you.”
+      </p>
+
+      <a href="#top" class="font-mono text-xs uppercase tracking-widest text-amberBright hover:text-crimsonAccent transition">
+        Back to Top ↑
+      </a>
+    </div>
+  </footer>
+
+  <!-- INTERACTIVE JAVASCRIPT -->
+  <script>
+    // Lantern Cursor Beam Control
+    const toggleLanternBtn = document.getElementById('toggle-lantern-btn');
+    const lanternDot = document.getElementById('lantern-dot');
+    let lanternOn = true;
+
+    function updateCursorPos(x, y) {
+      document.documentElement.style.setProperty('--cursor-x', `${x}px`);
+      document.documentElement.style.setProperty('--cursor-y', `${y}px`);
+    }
+
+    window.addEventListener('mousemove', (e) => {
+      if (lanternOn) updateCursorPos(e.clientX, e.clientY);
+    }, { passive: true });
+
+    window.addEventListener('touchmove', (e) => {
+      if (lanternOn && e.touches[0]) {
+        updateCursorPos(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    }, { passive: true });
+
+    function toggleLanternState() {
+      lanternOn = !lanternOn;
+      document.body.classList.toggle('lantern-off', !lanternOn);
+      if (lanternOn) {
+        lanternDot.classList.remove('bg-ash');
+        lanternDot.classList.add('bg-amberBright', 'shadow-[0_0_8px_#F3C56B]');
+      } else {
+        lanternDot.classList.add('bg-ash');
+        lanternDot.classList.remove('bg-amberBright', 'shadow-[0_0_8px_#F3C56B]');
+      }
+    }
+
+    toggleLanternBtn.addEventListener('click', toggleLanternState);
+    window.addEventListener('keydown', (e) => {
+      if (e.key.toLowerCase() === 'z' && document.activeElement.tagName !== 'INPUT') {
+        toggleLanternState();
+      }
+    });
+
+    // Multi-layer Parallax
+    const parallaxEls = document.querySelectorAll('[data-parallax]');
+    let ticking = false;
+
+    function updateParallax() {
+      const scrollY = window.scrollY;
+      parallaxEls.forEach((el) => {
+        const speed = parseFloat(el.dataset.parallax) || 0;
+        const rect = el.getBoundingClientRect();
+        const offset = (rect.top + scrollY - window.innerHeight * 0.5) * speed * -0.35;
+        el.style.transform = `translate3d(0, ${offset.toFixed(1)}px, 0)`;
+      });
+      ticking = false;
+    }
+
+    window.addEventListener('scroll', () => {
+      if (!ticking) {
+        window.requestAnimationFrame(updateParallax);
+        ticking = true;
+      }
+    }, { passive: true });
+
+    // Scroll Reveal Observer
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+        }
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll('.reveal-up').forEach((el) => observer.observe(el));
+
+    // Ambient Rain & Dust Canvas
+    const stormCanvas = document.getElementById('storm-canvas');
+    const ctx = stormCanvas.getContext('2d');
+    let particles = [];
+
+    function resizeStormCanvas() {
+      stormCanvas.width = window.innerWidth;
+      stormCanvas.height = window.innerHeight;
+    }
+
+    function initParticles() {
+      particles = [];
+      const count = Math.min(75, Math.floor(window.innerWidth / 18));
+      for (let i = 0; i < count; i++) {
+        const isDust = i % 3 === 0;
+        particles.push({
+          x: Math.random() * stormCanvas.width,
+          y: Math.random() * stormCanvas.height,
+          vx: isDust ? (Math.random() - 0.5) * 0.4 : -1.2 - Math.random() * 1.2,
+          vy: isDust ? -0.2 - Math.random() * 0.3 : 6 + Math.random() * 6,
+          size: isDust ? 1.5 + Math.random() * 2 : 1,
+          len: isDust ? 0 : 12 + Math.random() * 14,
+          isDust,
+          alpha: 0.15 + Math.random() * 0.35
+        });
+      }
+    }
+
+    function animateStorm() {
+      ctx.clearRect(0, 0, stormCanvas.width, stormCanvas.height);
+      particles.forEach((p) => {
+        p.x += p.vx;
+        p.y += p.vy;
+
+        if (p.y > stormCanvas.height) { p.y = -20; p.x = Math.random() * stormCanvas.width; }
+        if (p.y < -20) { p.y = stormCanvas.height + 10; }
+        if (p.x < 0) { p.x = stormCanvas.width; }
+        if (p.x > stormCanvas.width) { p.x = 0; }
+
+        if (p.isDust) {
+          ctx.fillStyle = `rgba(243, 197, 107, ${p.alpha})`;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.strokeStyle = `rgba(157, 148, 136, ${p.alpha * 0.65})`;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(p.x + p.vx * 1.5, p.y + p.len);
+          ctx.stroke();
+        }
+      });
+      requestAnimationFrame(animateStorm);
+    }
+
+    window.addEventListener('resize', () => {
+      resizeStormCanvas();
+      initParticles();
+    });
+
+    // Screening Room Theater Dimmer
+    let theaterDimmed = false;
+    document.getElementById('theater-dim-btn').addEventListener('click', () => {
+      theaterDimmed = !theaterDimmed;
+      document.getElementById('theater-dim-label').textContent = theaterDimmed ? 'Restore Room Lights' : 'Dim Room Lights';
+      document.getElementById('screening-room').classList.toggle('bg-black', theaterDimmed);
+    });
+
+    // Memory Comparison Slider
+    const memoryRange = document.getElementById('memory-range');
+    const memoryClip = document.getElementById('memory-clip-layer');
+    const memoryDivider = document.getElementById('memory-divider');
+
+    memoryRange.addEventListener('input', (e) => {
+      const val = e.target.value;
+      memoryClip.style.clipPath = `inset(0 ${100 - val}% 0 0)`;
+      memoryDivider.style.left = `${val}%`;
+    });
+
+    // Level 3 Generator Switch Puzzle (RED -> YELLOW -> GREEN)
+    const correctSequence = ['RED', 'YELLOW', 'GREEN'];
+    let userSequence = [];
+    let puzzleSolved = false;
+
+    const switchButtons = document.querySelectorAll('.gen-switch-btn');
+    const puzzleMessage = document.getElementById('puzzle-message');
+    const puzzleResetBtn = document.getElementById('puzzle-reset-btn');
+    const genStatusBadge = document.getElementById('gen-status-badge');
+    const secretReward = document.getElementById('puzzle-secret-reward');
+
+    function resetGeneratorPuzzle(reasonText) {
+      userSequence = [];
+      puzzleSolved = false;
+      genStatusBadge.textContent = 'OFFLINE';
+      genStatusBadge.className = 'px-2.5 py-1 rounded bg-crimsonVeil/45 border border-crimsonAccent/50 text-parchment';
+      secretReward.classList.add('hidden');
+
+      ['RED', 'GREEN', 'YELLOW'].forEach((color) => {
+        const el = document.getElementById(`lamp-status-${color}`);
+        el.textContent = `${color}: STANDBY`;
+        el.className = 'py-1 rounded bg-void/90 text-ash border border-brass/30';
+      });
+
+      puzzleMessage.textContent = reasonText || 'Input sequence: [ _ , _ , _ ]';
+    }
+
+    switchButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (puzzleSolved) return;
+        const chosen = btn.dataset.switch;
+        const expected = correctSequence[userSequence.length];
+
+        if (chosen === expected) {
+          userSequence.push(chosen);
+          const lampEl = document.getElementById(`lamp-status-${chosen}`);
+          lampEl.textContent = `${chosen}: ACTIVE`;
+
+          if (chosen === 'RED') lampEl.className = 'py-1 rounded bg-crimsonVeil/75 text-parchment border border-crimsonAccent shadow-[0_0_12px_rgba(166,49,59,0.5)]';
+          if (chosen === 'YELLOW') lampEl.className = 'py-1 rounded bg-amber-950 text-amberBright border border-amberBright shadow-[0_0_12px_rgba(243,197,107,0.5)]';
+          if (chosen === 'GREEN') lampEl.className = 'py-1 rounded bg-emerald-950 text-emerald-300 border border-emerald-400 shadow-[0_0_12px_rgba(52,211,153,0.5)]';
+
+          const slots = [userSequence[0] || '_', userSequence[1] || '_', userSequence[2] || '_'];
+          puzzleMessage.textContent = `Input sequence: [ ${slots.join(' , ')} ]`;
+
+          if (userSequence.length === 3) {
+            puzzleSolved = true;
+            genStatusBadge.textContent = 'ONLINE • 100%';
+            genStatusBadge.className = 'px-2.5 py-1 rounded bg-emerald-950/90 border border-emerald-400/50 text-emerald-300';
+            puzzleMessage.textContent = 'CIRCUIT COMPLETE: Generator humming. Hallway door unlocked!';
+            secretReward.classList.remove('hidden');
+          }
+        } else {
+          resetGeneratorPuzzle(`WRONG ORDER (${chosen}) — Circuit tripped & reset!`);
+        }
+      });
+    });
+
+    puzzleResetBtn.addEventListener('click', () => resetGeneratorPuzzle());
+
+    // Background Music & Trailer Video Synchronization
+    (function () {
+      const bgMusic = document.getElementById('background-music-player');
+      const trailerVideo = document.getElementById('main-video-player');
+      if (!bgMusic || !trailerVideo) return;
+
+      bgMusic.loop = true;
+
+      let pausedByTrailer = false;
+      let savedMusicTime = 0;
+      let autoplayUnlocked = false;
+      let musicSyncLock = false;
+
+      function restoreSavedPosition() {
+        if (typeof savedMusicTime === 'number' && !Number.isNaN(savedMusicTime) && savedMusicTime >= 0) {
+          try {
+            if (Math.abs(bgMusic.currentTime - savedMusicTime) > 0.05) {
+              bgMusic.currentTime = savedMusicTime;
+            }
+          } catch (_) {}
+        }
+      }
+
+      function pauseBackgroundMusicForTrailer() {
+        if (musicSyncLock) return;
+        musicSyncLock = true;
+        try {
+          if (!bgMusic.paused) {
+            savedMusicTime = bgMusic.currentTime;
+            bgMusic.pause();
+            if (!Number.isNaN(bgMusic.currentTime)) {
+              savedMusicTime = bgMusic.currentTime;
+            }
+          } else if (!Number.isNaN(bgMusic.currentTime) && bgMusic.currentTime > 0) {
+            savedMusicTime = bgMusic.currentTime;
+          }
+          pausedByTrailer = true;
+        } finally {
+          musicSyncLock = false;
+        }
+      }
+
+      function resumeBackgroundMusic() {
+        if (musicSyncLock) return;
+        if (!trailerVideo.paused && !trailerVideo.ended) return;
+
+        musicSyncLock = true;
+        try {
+          bgMusic.loop = true;
+          restoreSavedPosition();
+          if (bgMusic.paused) {
+            const playPromise = bgMusic.play();
+            if (playPromise && typeof playPromise.catch === 'function') {
+              playPromise.then(() => {
+                autoplayUnlocked = true;
+                pausedByTrailer = false;
+              }).catch(() => {
+                pausedByTrailer = true;
+              });
+            } else {
+              autoplayUnlocked = true;
+              pausedByTrailer = false;
+            }
+          } else {
+            pausedByTrailer = false;
+          }
+        } finally {
+          musicSyncLock = false;
+        }
+      }
+
+      function startInitialBackgroundMusic() {
+        if (!trailerVideo.paused && !trailerVideo.ended) return;
+        if (!bgMusic.paused) {
+          autoplayUnlocked = true;
+          return;
+        }
+
+        bgMusic.loop = true;
+        restoreSavedPosition();
+        const playPromise = bgMusic.play();
+        if (playPromise && typeof playPromise.then === 'function') {
+          playPromise.then(() => {
+            autoplayUnlocked = true;
+            removeInteractionListeners();
+          }).catch(() => {
+            // Autoplay blocked until first visitor interaction
+          });
+        }
+      }
+
+      function handleFirstInteraction() {
+        if (autoplayUnlocked) {
+          removeInteractionListeners();
+          return;
+        }
+        if (!trailerVideo.paused && !trailerVideo.ended) {
+          autoplayUnlocked = true;
+          removeInteractionListeners();
+          return;
+        }
+
+        bgMusic.loop = true;
+        restoreSavedPosition();
+        const playPromise = bgMusic.play();
+        if (playPromise && typeof playPromise.then === 'function') {
+          playPromise.then(() => {
+            autoplayUnlocked = true;
+            pausedByTrailer = false;
+            removeInteractionListeners();
+          }).catch(() => {});
+        } else {
+          autoplayUnlocked = true;
+          pausedByTrailer = false;
+          removeInteractionListeners();
+        }
+      }
+
+      const interactionEvents = ['pointerdown', 'keydown', 'touchstart', 'wheel'];
+      function removeInteractionListeners() {
+        interactionEvents.forEach((evtName) => {
+          window.removeEventListener(evtName, handleFirstInteraction, true);
+        });
+      }
+
+      interactionEvents.forEach((evtName) => {
+        window.addEventListener(evtName, handleFirstInteraction, { capture: true, passive: true });
+      });
+
+      bgMusic.addEventListener('timeupdate', () => {
+        if (!bgMusic.paused && !pausedByTrailer) {
+          savedMusicTime = bgMusic.currentTime;
+        }
+      });
+
+      bgMusic.addEventListener('play', () => {
+        autoplayUnlocked = true;
+        if (!trailerVideo.paused && !trailerVideo.ended) {
+          pauseBackgroundMusicForTrailer();
+        }
+      });
+
+      trailerVideo.addEventListener('play', () => {
+        autoplayUnlocked = true;
+        removeInteractionListeners();
+        pauseBackgroundMusicForTrailer();
+      });
+
+      trailerVideo.addEventListener('playing', () => {
+        autoplayUnlocked = true;
+        removeInteractionListeners();
+        pauseBackgroundMusicForTrailer();
+      });
+
+      trailerVideo.addEventListener('pause', () => {
+        if (!trailerVideo.ended) {
+          resumeBackgroundMusic();
+        }
+      });
+
+      trailerVideo.addEventListener('ended', () => {
+        resumeBackgroundMusic();
+      });
+
+      if (document.readyState === 'complete') {
+        startInitialBackgroundMusic();
+      } else {
+        window.addEventListener('DOMContentLoaded', startInitialBackgroundMusic, { once: true });
+        window.addEventListener('load', startInitialBackgroundMusic, { once: true });
+      }
+    })();
+
+    const previousOnload = window.onload;
+    window.onload = function () {
+      if (typeof previousOnload === 'function') {
+        previousOnload();
+      }
+      resizeStormCanvas();
+      initParticles();
+      animateStorm();
+      updateParallax();
+    };
+  </script>
+</body>
+</html>
+```[cite: 2]
+
+Would you like to fine-tune the intensity of the fog and crimson accents, or adjust how the light relic pedestals look against the dark sections?
